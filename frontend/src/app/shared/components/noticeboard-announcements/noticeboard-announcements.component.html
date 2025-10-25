@@ -1,0 +1,160 @@
+<mat-card class="noticeboard-card">
+  <mat-card-header class="header-style">
+    <mat-card-title>Noticeboard & Announcements <span class="badge-container" *ngIf="getUnreadCount() > 0">
+        <span class="unread-badge" matBadge="{{getUnreadCount()}}" matBadgeOverlap="false" matBadgeColor="warn"></span>
+      </span></mat-card-title>
+
+    <div class="actions">
+      <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="Filter announcements">
+        <mat-icon>filter_list</mat-icon>
+      </button>
+      <mat-menu #menu="matMenu">
+        <button mat-menu-item *ngFor="let category of categories" (click)="setCategory(category)">
+          {{ category }}
+        </button>
+      </mat-menu>
+    </div>
+  </mat-card-header>
+  <mat-card-content class="content-style">
+    <mat-tab-group [(selectedIndex)]="activeTab" animationDuration="300ms">
+      <mat-tab label="All ({{announcements.length}})">
+        <div class="announcements-container">
+          <ng-scrollbar style="height: 350px" visibility="hover">
+            <div class="announcement-item" *ngFor="let announcement of getFilteredAnnouncements()"
+              [ngClass]="{'unread': !announcement.isRead}" (click)="markAsRead(announcement)">
+              <div class="announcement-header">
+                <div class="announcement-title">
+                  <mat-icon [ngClass]="getUrgencyColor(announcement.urgency)"
+                    matTooltip="{{announcement.urgency | titlecase}} Priority"
+                    class="material-icons-outlined urgency-icon">{{getUrgencyIcon(announcement.urgency)}}</mat-icon>
+                  <h3>{{ announcement.title }}</h3>
+                </div>
+                <div class="announcement-meta">
+                  <span class="date">{{ formatDate(announcement.date) }}</span>
+                  <span class="days-ago">{{ getDaysAgo(announcement.date) }}</span>
+                </div>
+              </div>
+              <div class="announcement-content">
+                <p>{{ announcement.content }}</p>
+              </div>
+              <div class="announcement-footer">
+                <div class="category-chip">
+                  <mat-chip>{{ announcement.category }}</mat-chip>
+                </div>
+                <div class="attachments" *ngIf="announcement.attachments && announcement.attachments.length > 0">
+                  <button mat-button color="primary" *ngFor="let attachment of announcement.attachments">
+                    <mat-icon class="material-icons-outlined">attach_file</mat-icon>
+                    {{ attachment }}
+                  </button>
+                </div>
+                <div class="sender" *ngIf="announcement.sender">
+                  <span>From: {{ announcement.sender }}</span>
+                </div>
+              </div>
+            </div>
+          </ng-scrollbar>
+          <div class="no-announcements" *ngIf="getFilteredAnnouncements().length === 0">
+            <mat-icon class="material-icons-outlined">announcement</mat-icon>
+            <p>No announcements found for the selected category.</p>
+          </div>
+        </div>
+      </mat-tab>
+
+      <mat-tab label="Unread ({{getUnreadCount()}})">
+        <div class="announcements-container">
+          <ng-scrollbar style="height: 350px" visibility="hover">
+            <div class="announcement-item unread" *ngFor="let announcement of getUnreadAnnouncements()"
+              (click)="markAsRead(announcement)">
+              <div class="announcement-header">
+                <div class="announcement-title">
+                  <mat-icon [ngClass]="getUrgencyColor(announcement.urgency)"
+                    matTooltip="{{announcement.urgency | titlecase}} Priority"
+                    class="material-icons-outlined urgency-icon">{{getUrgencyIcon(announcement.urgency)}}</mat-icon>
+                  <h3>{{ announcement.title }}</h3>
+                </div>
+                <div class="announcement-meta">
+                  <span class="date">{{ formatDate(announcement.date) }}</span>
+                  <span class="days-ago">{{ getDaysAgo(announcement.date) }}</span>
+                </div>
+              </div>
+              <div class="announcement-content">
+                <p>{{ announcement.content }}</p>
+              </div>
+              <div class="announcement-footer">
+                <div class="category-chip">
+                  <mat-chip>{{ announcement.category }}</mat-chip>
+                </div>
+                <div class="attachments" *ngIf="announcement.attachments && announcement.attachments.length > 0">
+                  <button mat-button color="primary" *ngFor="let attachment of announcement.attachments">
+                    <mat-icon class="material-icons-outlined">attach_file</mat-icon>
+                    {{ attachment }}
+                  </button>
+                </div>
+                <div class="sender" *ngIf="announcement.sender">
+                  <span>From: {{ announcement.sender }}</span>
+                </div>
+              </div>
+            </div>
+          </ng-scrollbar>
+          <div class="no-announcements" *ngIf="getUnreadAnnouncements().length === 0">
+            <mat-icon class="material-icons-outlined">done_all</mat-icon>
+            <p>You have no unread announcements.</p>
+          </div>
+        </div>
+      </mat-tab>
+
+      <mat-tab label="Urgent ({{getUrgentCount()}})">
+        <div class="announcements-container">
+          <ng-scrollbar style="height: 350px" visibility="hover">
+            <div class="announcement-item" *ngFor="let announcement of getUrgentAnnouncements()"
+              [ngClass]="{'unread': !announcement.isRead}" (click)="markAsRead(announcement)">
+              <div class="announcement-header">
+                <div class="announcement-title">
+                  <mat-icon [ngClass]="getUrgencyColor(announcement.urgency)"
+                    matTooltip="{{announcement.urgency | titlecase}} Priority"
+                    class="material-icons-outlined urgency-icon">{{getUrgencyIcon(announcement.urgency)}}</mat-icon>
+                  <h3>{{ announcement.title }}</h3>
+                </div>
+                <div class="announcement-meta">
+                  <span class="date">{{ formatDate(announcement.date) }}</span>
+                  <span class="days-ago">{{ getDaysAgo(announcement.date) }}</span>
+                </div>
+              </div>
+              <div class="announcement-content">
+                <p>{{ announcement.content }}</p>
+              </div>
+              <div class="announcement-footer">
+                <div class="category-chip">
+                  <mat-chip>{{ announcement.category }}</mat-chip>
+                </div>
+                <div class="attachments" *ngIf="announcement.attachments && announcement.attachments.length > 0">
+                  <button mat-button color="primary" *ngFor="let attachment of announcement.attachments">
+                    <mat-icon class="material-icons-outlined">attach_file</mat-icon>
+                    {{ attachment }}
+                  </button>
+                </div>
+                <div class="sender" *ngIf="announcement.sender">
+                  <span>From: {{ announcement.sender }}</span>
+                </div>
+              </div>
+            </div>
+          </ng-scrollbar>
+          <div class="no-announcements" *ngIf="getUrgentAnnouncements().length === 0">
+            <mat-icon class="material-icons-outlined">check_circle</mat-icon>
+            <p>There are no urgent announcements at this time.</p>
+          </div>
+        </div>
+      </mat-tab>
+    </mat-tab-group>
+  </mat-card-content>
+  <mat-card-actions class="footer-actions">
+    <button mat-button color="primary">
+      <mat-icon class="material-icons-outlined">add_circle</mat-icon>
+      New Announcement
+    </button>
+    <button mat-button color="accent">
+      <mat-icon class="material-icons-outlined">mark_email_read</mat-icon>
+      Mark All Read
+    </button>
+  </mat-card-actions>
+</mat-card>
